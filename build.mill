@@ -1,0 +1,34 @@
+import mill.*
+import mill.scalalib.*
+import mill.androidlib.*
+import coursier.maven.MavenRepository
+import mill.api.{ModuleRef, Task}
+
+object android extends Module {
+  object skia extends AndroidAppModule with ScalaModule {
+    override def sources: T[Seq[PathRef]] = Task.Sources("src/main/scala")
+    override def scalaVersion = "3.8.1"
+    
+    def androidMinSdk = 24
+    def androidTargetSdk = 34
+    def androidCompileSdk = 34
+    
+    override def repositoriesTask = Task.Anon:
+      super.repositoriesTask() ++ Seq(
+        MavenRepository("https://redirector.kotlinlang.org/maven/compose-dev"),
+      )
+    end repositoriesTask
+    
+    override def mvnDeps = Seq(
+      mvn"org.jetbrains.skiko:skiko-android:0.9.42"
+    )
+    override def androidApplicationNamespace: String = "example.example"
+    override def androidApplicationId: String = "example.example"
+    override def androidSdkModule: ModuleRef[AndroidSdkModule] = ModuleRef(androidSdkModule0)
+  }
+
+  object androidSdkModule0 extends AndroidSdkModule {
+   override def autoAcceptLicenses = true
+   override def buildToolsVersion: mill.api.Task.Simple[String] = "35.0.0"
+  }
+}
